@@ -55,7 +55,8 @@ async function buildLocationDataFromStartedChats(match) {
 /**
  * Count messages only from chats the visitor actually started (same threads Inbox shows).
  * Widget loads create a welcome row on conversations with `is_started: false`; those
- * visits must not inflate Total Messages.
+ * visits must not inflate Total Messages. System lines such as "Chat ended" use
+ * `sender_type: "agent-connect"` and are excluded from the actual message count.
  */
 async function countStartedChatMessages(userId, startDate, endDate, agentId) {
   const conversationMatch = {
@@ -77,6 +78,7 @@ async function countStartedChatMessages(userId, startDate, endDate, agentId) {
       $lte: new Date(endDate),
     },
     is_note: { $nin: [true, "true"] },
+    sender_type: { $ne: "agent-connect" },
   });
 }
 
