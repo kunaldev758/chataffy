@@ -52,6 +52,34 @@ async function buildLocationDataFromStartedChats(match) {
   return transformData(locationRows);
 }
 
+/**
+ * Count messages only from chats the visitor actually started (same threads Inbox shows).
+ * Widget loads create a welcome row on conversations with `is_started: false`; those
+ * visits must not inflate Total Messages.
+ */
+async function countStartedChatMessages(userId, startDate, endDate, agentId) {
+  const conversationMatch = {
+    userId,
+    is_started: true,
+  };
+  if (agentId !== undefined && agentId !== null) {
+    conversationMatch.agentId = agentId;
+  }
+
+  const conversationIds = await Conversation.find(conversationMatch).distinct("_id");
+  if (!conversationIds.length) return 0;
+
+  return ChatMessage.countDocuments({
+    conversation_id: { $in: conversationIds },
+    userId,
+    createdAt: {
+      $gte: new Date(startDate),
+      $lte: new Date(endDate),
+    },
+    is_note: { $nin: [true, "true"] },
+  });
+}
+
 DashboardController.getDashboardDataForAgent = async (dateRange, userId, agentId) => {
   try {
     const startDate = dateRange[0]; 
@@ -65,14 +93,12 @@ DashboardController.getDashboardDataForAgent = async (dateRange, userId, agentId
       aiChat: true,
     });
 
-    const totalMessages = await ChatMessage.find({
-      createdAt: {
-        $gte: new Date(startDate),
-        $lte: new Date(endDate),
-      },
-      userId:userId,
-      agentId: agentId,
-    }).countDocuments();
+    const totalMessages = await countStartedChatMessages(
+      userId,
+      startDate,
+      endDate,
+      agentId
+    );
 
     const likedConversation = await Conversation.countDocuments({
       ...liveDashboardChatPeriodMatch(userId, startDate, endDate, agentId),
@@ -134,13 +160,12 @@ DashboardController.getDashboardData = async (dateRange, userId) => {
       aiChat: true,
     });
 
-    const totalMessages = await ChatMessage.find({
-      createdAt: {
-        $gte: new Date(startDate),
-        $lte: new Date(endDate),
-      },
-      userId:userId
-    }).countDocuments();
+    const totalMessages = await countStartedChatMessages(
+      userId,
+      startDate,
+      endDate,
+      undefined
+    );
 
     const likedConversation = await Conversation.countDocuments({
       ...liveDashboardChatPeriodMatch(userId, startDate, endDate, undefined),
