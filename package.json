@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
-    "migrate:url-index": "node scripts/migrate-url-ownership-index.js"
+    "migrate:url-index": "node scripts/migrate-url-ownership-index.js",
+    "delete-user": "node scripts/delete-user-data.js"
   },
   "keywords": [],
   "author": "",
