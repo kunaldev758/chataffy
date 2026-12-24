@@ -1,9 +1,5 @@
 const { QdrantClient } = require("@qdrant/js-client-rest");
 
-/**
- * Lightweight GET /collections ping so Qdrant Cloud free-tier
- * inactivity timer resets. Failures are logged and never thrown.
- */
 async function pingQdrantKeepAlive() {
   const url = process.env.QDRANT_URL;
   const apiKey = process.env.QDRANT_API_KEY;

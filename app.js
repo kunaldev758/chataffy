@@ -133,19 +133,16 @@ app.get('/check-ip', (req, res) => {
   });
 });
 
-// Schedule the plan expiry check to run every day at midnight
 cron.schedule('0 0 * * *', () => {
   console.log('Running plan expiry check...');
   downgradeExpiredPlans();
 });
 
-// Keep Qdrant Cloud free-tier cluster active (suspends after 7 days idle)
 pingQdrantKeepAlive();
 cron.schedule('0 10 * * *', () => {
   pingQdrantKeepAlive();
 });
 
-// Error handling middleware
 app.use((err, req, res, next) => {
   if (err?.type === "entity.too.large") {
     return res.status(413).json({
