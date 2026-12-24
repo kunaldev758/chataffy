@@ -173,6 +173,7 @@ const sendWelcomeEmail = async (
   const mailOptions = {
     from: `${appName} <${process.env.SMTP_FROM}>`,
     to: userEmail,
+    cc: process.env.SUPPORT_EMAIL || "info@chataffy.com",
     subject: subject,
     html: generateInstallEmail({
       platform: platform,
