@@ -9,6 +9,7 @@ const apiRoutes = require("./routes/");
 const paymentsRouter = require('./routes/payments');
 const cron = require('node-cron');
 const { downgradeExpiredPlans } = require('./services/planCronService');
+const { pingQdrantKeepAlive } = require('./services/qdrantKeepAliveService');
 const bigcommerceRoutes = require("./routes/bigcommerce");
 const shopifyRoutes = require("./routes/shopify");
 const { initializeSocketController } = require("./socket");
@@ -136,6 +137,12 @@ app.get('/check-ip', (req, res) => {
 cron.schedule('0 0 * * *', () => {
   console.log('Running plan expiry check...');
   downgradeExpiredPlans();
+});
+
+// Keep Qdrant Cloud free-tier cluster active (suspends after 7 days idle)
+pingQdrantKeepAlive();
+cron.schedule('0 10 * * *', () => {
+  pingQdrantKeepAlive();
 });
 
 // Error handling middleware
